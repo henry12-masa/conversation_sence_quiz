@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>会話センス診断クイズ</title>
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8398161859137802"
+ crossorigin="anonymous"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:linear-gradient(135deg,#0f172a,#312e81,#7c2d12);
+  color:#fff;
+}
+.wrap{max-width:900px;margin:auto;padding:20px}
+header{text-align:center;padding:30px 10px}
+h1{font-size:32px;margin:0 0 10px}
+.card{
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:24px;
+  padding:24px;
+  box-shadow:0 20px 60px rgba(0,0,0,.35);
+  backdrop-filter:blur(12px);
+}
+.ad{margin:20px 0;background:rgba(255,255,255,.08);padding:10px;border-radius:14px}
+.progress{height:12px;background:rgba(255,255,255,.18);border-radius:999px;overflow:hidden;margin:16px 0}
+.bar{height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#facc15);transition:.3s}
+.qno{color:#fde68a;font-weight:700}
+.question{font-size:24px;font-weight:800;line-height:1.5;margin:14px 0 22px}
+.options{display:grid;gap:12px}
+button{
+  border:none;
+  cursor:pointer;
+  border-radius:16px;
+  padding:16px;
+  font-size:16px;
+  font-weight:700;
+}
+.option{
+  background:#fff;
+  color:#111827;
+  text-align:left;
+}
+.option:hover{transform:translateY(-2px);background:#fef3c7}
+.start,.restart{
+  background:linear-gradient(135deg,#facc15,#fb923c);
+  color:#111827;
+  width:100%;
+  margin-top:18px;
+}
+.result{text-align:center}
+.score{font-size:56px;font-weight:900;color:#fde68a}
+.badge{
+  display:inline-block;
+  padding:8px 16px;
+  border-radius:999px;
+  background:#fff;
+  color:#111827;
+  font-weight:900;
+  margin:10px 0;
+}
+.hidden{display:none}
+.small{opacity:.85;line-height:1.8}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+<header>
+  <h1>会話センス診断クイズ</h1>
+  <p>あなたの「返し方」「聞き方」「空気の読み方」を診断します</p>
+</header>
+
+<div class="ad">
+  <!-- UIゲーム -->
+  <ins class="adsbygoogle"
+       style="display:block"
+       data-ad-client="ca-pub-8398161859137802"
+       data-ad-slot="6325875393"
+       data-ad-format="auto"
+       data-full-width-responsive="true"></ins>
+  <script>
+       (adsbygoogle = window.adsbygoogle || []).push({});
+  </script>
+</div>
+
+<main class="card">
+  <div id="startScreen">
+    <h2>会話センス、どのくらいある？</h2>
+    <p class="small">
+      全30問。場面に合う返答を選ぶだけ。<br>
+      回答すると自動で次の問題へ進みます。
+    </p>
+    <button class="start" onclick="startQuiz()">診断スタート</button>
+  </div>
+
+  <div id="quizScreen" class="hidden">
+    <div class="qno" id="qno"></div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+  </div>
+
+  <div id="resultScreen" class="hidden result">
+    <h2>診断結果</h2>
+    <div class="score" id="score"></div>
+    <div class="badge" id="rank"></div>
+    <p class="small" id="comment"></p>
+    <button class="restart" onclick="restartQuiz()">もう一度診断する</button>
+  </div>
+</main>
+</div>
+
+<script>
+const questions = [
+  {
+    q:"友達が「最近ちょっと疲れててさ」と言った。最初の返しは？",
+    a:[
+      ["大丈夫？何かあった？",3],
+      ["みんな疲れてるよ",0],
+      ["寝れば治るんじゃない？",1],
+      ["俺も疲れてる",0]
+    ]
+  },
+  {
+    q:"相手が嬉しそうに趣味の話をしている。あなたは？",
+    a:[
+      ["それのどこが面白いの？と少し否定気味に聞く",0],
+      ["いいね！始めたきっかけは？と聞く",3],
+      ["自分の趣味の話にすぐ変える",1],
+      ["へーだけで終わる",1]
+    ]
+  },
+  {
+    q:"会話が少し沈黙した時のベストな対応は？",
+    a:[
+      ["焦って早口で話し続ける",1],
+      ["さっきの話だけど、と自然に戻す",3],
+      ["無言を全部相手のせいにする",0],
+      ["スマホを見続ける",0]
+    ]
+  },
+  {
+    q:"相手が失敗談を話してきた。返し方は？",
+    a:[
+      ["それはきつかったね、と受け止める",3],
+      ["自分なら絶対しないと言う",0],
+      ["説教する",0],
+      ["笑って終わる",1]
+    ]
+  },
+  {
+    q:"初対面で無難に盛り上がりやすい話題は？",
+    a:[
+      ["最近ハマっているもの",3],
+      ["収入や貯金",0],
+      ["政治的な強い主張",0],
+      ["相手の見た目いじり",0]
+    ]
+  },
+  {
+    q:"相手が話している途中で、自分の意見が浮かんだら？",
+    a:[
+      ["最後まで聞いてから話す",3],
+      ["途中でかぶせる",0],
+      ["相手の話を遮って結論を言う",0],
+      ["聞いてないふりをする",0]
+    ]
+  },
+  {
+    q:"褒められた時の自然な返しは？",
+    a:[
+      ["ありがとうございます、嬉しいです",3],
+      ["いや全然ダメです、と強く否定し続ける",1],
+      ["まあ当然ですね",0],
+      ["無視する",0]
+    ]
+  },
+  {
+    q:"相手の話が長い時、角が立ちにくい対応は？",
+    a:[
+      ["なるほど、つまり〇〇ってこと？と整理する",3],
+      ["長いと言う",0],
+      ["急に別の話をする",1],
+      ["スマホを見る",0]
+    ]
+  },
+  {
+    q:"友達が新しい挑戦を話してきた。返しは？",
+    a:[
+      ["いいね、応援してる。何から始めるの？",3],
+      ["無理じゃない？",0],
+      ["それ儲かるの？だけ聞く",1],
+      ["自分の成功談に変える",1]
+    ]
+  },
+  {
+    q:"相手が悩み相談をしている。まず大事なのは？",
+    a:[
+      ["解決策より先に気持ちを聞く",3],
+      ["すぐ正論を言う",1],
+      ["相手を責める",0],
+      ["話を茶化す",0]
+    ]
+  },
+  {
+    q:"LINEで相手が短文になってきた。考えられる対応は？",
+    a:[
+      ["忙しそうなら一旦引く",3],
+      ["返信を催促しまくる",0],
+      ["怒ってる？と連投する",0],
+      ["長文を何通も送る",0]
+    ]
+  },
+  {
+    q:"会話で相手の名前を呼ぶ効果は？",
+    a:[
+      ["距離感が縮まりやすい",3],
+      ["必ず嫌われる",0],
+      ["意味がない",1],
+      ["マウントになる",0]
+    ]
+  },
+  {
+    q:"相手が冗談を言ったが少し滑った。返しは？",
+    a:[
+      ["笑顔で軽く拾う",3],
+      ["今のつまらないと言う",0],
+      ["完全無視する",0],
+      ["説教する",0]
+    ]
+  },
+  {
+    q:"自分ばかり話していると気づいたら？",
+    a:[
+      ["ごめん、そっちはどう？と振る",3],
+      ["そのまま話し続ける",0],
+      ["相手が悪いと思う",0],
+      ["急に黙る",1]
+    ]
+  },
+  {
+    q:"相手が知らない話題を出した時は？",
+    a:[
+      ["知らないけど興味ある、教えてと聞く",3],
+      ["知らないからつまらないと言う",0],
+      ["知ったかぶりする",1],
+      ["話題を奪う",0]
+    ]
+  },
+  {
+    q:"会話で一番避けたい態度は？",
+    a:[
+      ["相手の話を否定から入る",0],
+      ["相づちを打つ",3],
+      ["質問する",3],
+      ["共感する",3]
+    ]
+  },
+  {
+    q:"相手が落ち込んでいる時のNG返答は？",
+    a:[
+      ["そんなことで悩むなよ",0],
+      ["それはしんどいね",3],
+      ["話せる範囲で聞くよ",3],
+      ["無理しないでね",3]
+    ]
+  },
+  {
+    q:"会話上手な人の特徴は？",
+    a:[
+      ["話す量と聞く量のバランスが良い",3],
+      ["常に自分が主役",0],
+      ["相手を論破する",0],
+      ["沈黙を全部嫌う",1]
+    ]
+  },
+  {
+    q:"相手が自慢っぽい話をした時は？",
+    a:[
+      ["すごいね、頑張ったんだねと受ける",3],
+      ["でもさ、とすぐ否定する",0],
+      ["張り合う",0],
+      ["無視する",0]
+    ]
+  },
+  {
+    q:"会話で質問するときに良い形は？",
+    a:[
+      ["それってどういうところが好きなの？",3],
+      ["なんでそんなことしてるの？",1],
+      ["で？",0],
+      ["意味あるの？",0]
+    ]
+  },
+  {
+    q:"相手がミスを認めた時は？",
+    a:[
+      ["言ってくれてありがとう、と受ける",3],
+      ["だから言ったじゃん",0],
+      ["責め続ける",0],
+      ["周りに言いふらす",0]
+    ]
+  },
+  {
+    q:"雑談が苦手な人におすすめなのは？",
+    a:[
+      ["相手の答えに一言足して質問する",3],
+      ["完璧な話題だけ探す",1],
+      ["無理に面白いことを言う",1],
+      ["沈黙したら逃げる",0]
+    ]
+  },
+  {
+    q:"会話中に相手が笑った。次は？",
+    a:[
+      ["反応を見ながら少し広げる",3],
+      ["同じネタをしつこく続ける",1],
+      ["急に真顔になる",0],
+      ["自分だけ大笑いする",1]
+    ]
+  },
+  {
+    q:"相手の意見に反対したい時は？",
+    a:[
+      ["なるほど、その上で自分はこう思うと伝える",3],
+      ["それは違うと即否定",0],
+      ["バカにする",0],
+      ["黙って不機嫌になる",0]
+    ]
+  },
+  {
+    q:"聞き上手に見える相づちは？",
+    a:[
+      ["それでどうなったの？",3],
+      ["ふーん",1],
+      ["はいはい",0],
+      ["で、結論は？",1]
+    ]
+  },
+  {
+    q:"相手が話題を変えた。どう受ける？",
+    a:[
+      ["その話も気になる、と自然に乗る",3],
+      ["さっきの話に戻せと強制する",0],
+      ["急に黙る",0],
+      ["興味ないと言う",0]
+    ]
+  },
+  {
+    q:"会話の最後に印象が良い一言は？",
+    a:[
+      ["話せて楽しかった。また聞かせて",3],
+      ["まあまあだったね",0],
+      ["疲れた",0],
+      ["特に何も言わない",1]
+    ]
+  },
+  {
+    q:"相手が頑張った話をしてきた。返しは？",
+    a:[
+      ["そこまでやったのすごいね",3],
+      ["自分の方が大変だった",0],
+      ["運が良かっただけじゃない？",0],
+      ["別の人の話に変える",0]
+    ]
+  },
+  {
+    q:"会話で空気を読むとは？",
+    a:[
+      ["相手の表情・声・返答量を見ること",3],
+      ["自分の言いたいことだけ言うこと",0],
+      ["沈黙を絶対なくすこと",1],
+      ["相手を試すこと",0]
+    ]
+  },
+  {
+    q:"一番会話センスが高い行動は？",
+    a:[
+      ["相手が話しやすい空気を作る",3],
+      ["面白い話だけを連発する",1],
+      ["相手を論破する",0],
+      ["常に正解を言う",1]
+    ]
+  }
+];
+
+let current = 0;
+let score = 0;
+
+function startQuiz(){
+  current = 0;
+  score = 0;
+  document.getElementById("startScreen").classList.add("hidden");
+  document.getElementById("resultScreen").classList.add("hidden");
+  document.getElementById("quizScreen").classList.remove("hidden");
+  showQuestion();
+}
+
+function showQuestion(){
+  const q = questions[current];
+  document.getElementById("qno").textContent = `Q${current+1} / ${questions.length}`;
+  document.getElementById("question").textContent = q.q;
+  document.getElementById("bar").style.width = `${(current/questions.length)*100}%`;
+
+  const options = document.getElementById("options");
+  options.innerHTML = "";
+
+  q.a.forEach(item=>{
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.textContent = item[0];
+    btn.onclick = () => answer(item[1]);
+    options.appendChild(btn);
+  });
+}
+
+function answer(point){
+  score += point;
+  current++;
+
+  if(current < questions.length){
+    setTimeout(showQuestion, 350);
+  }else{
+    showResult();
+  }
+}
+
+function showResult(){
+  document.getElementById("quizScreen").classList.add("hidden");
+  document.getElementById("resultScreen").classList.remove("hidden");
+  document.getElementById("bar").style.width = "100%";
+
+  const max = questions.length * 3;
+  const percent = Math.round(score / max * 100);
+
+  document.getElementById("score").textContent = percent + "点";
+
+  let rank, comment;
+
+  if(percent >= 85){
+    rank = "会話センス神レベル";
+    comment = "聞く・返す・空気を読むバランスがかなり高いです。初対面でも自然に好印象を作れるタイプです。";
+  }else if(percent >= 70){
+    rank = "かなり会話上手";
+    comment = "相手に合わせた返しができています。少しだけ質問力を磨くと、さらに会話が広がります。";
+  }else if(percent >= 50){
+    rank = "普通よりやや上";
+    comment = "基本はできています。ただ、自分の話が多くなりすぎる場面に注意するともっと良くなります。";
+  }else if(percent >= 30){
+    rank = "会話センス修行中";
+    comment = "悪くはありませんが、まずは否定せずに受け止めることを意識すると印象が変わります。";
+  }else{
+    rank = "空気クラッシャー予備軍";
+    comment = "正論や自分語りが強く出やすいかもしれません。まずは『聞く・共感・質問』の3つを意識しましょう。";
+  }
+
+  document.getElementById("rank").textContent = rank;
+  document.getElementById("comment").textContent = comment;
+}
+
+function restartQuiz(){
+  startQuiz();
+}
+</script>
+</body>
+</html>
